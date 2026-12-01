@@ -1,0 +1,36 @@
+<div class="tarjeta" style="max-width: 560px; margin: 0 auto">
+  <h1>{{ editando ? 'Editar producto' : 'Nuevo producto' }}</h1>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" formControlName="nombre" />
+      <app-error-campo [control]="form.controls.nombre" />
+    </div>
+
+    <div class="campo">
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" rows="3" formControlName="descripcion"></textarea>
+      <app-error-campo [control]="form.controls.descripcion" />
+    </div>
+
+    <div class="campo">
+      <label for="precio">Precio</label>
+      <input id="precio" type="number" step="0.01" formControlName="precio" />
+      <app-error-campo [control]="form.controls.precio" />
+    </div>
+
+    <div class="campo">
+      <label for="stock">Stock</label>
+      <input id="stock" type="number" step="1" formControlName="stock" />
+      <app-error-campo [control]="form.controls.stock" mensajePatron="El stock debe ser un número entero." />
+    </div>
+
+    <div class="fila-acciones">
+      <button class="boton" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Guardando...' : 'Guardar' }}
+      </button>
+      <a class="boton secundario" routerLink="/admin/productos">Cancelar</a>
+    </div>
+  </form>
+</div>

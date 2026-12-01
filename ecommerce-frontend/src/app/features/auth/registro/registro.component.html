@@ -1,0 +1,50 @@
+<div class="tarjeta" style="max-width: 560px; margin: 1rem auto">
+  <h1>Crear cuenta</h1>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <div class="campo">
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" type="text" formControlName="nombre" />
+      <app-error-campo [control]="form.controls.nombre" />
+    </div>
+
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" formControlName="correo" autocomplete="username" />
+      <app-error-campo [control]="form.controls.correo" />
+    </div>
+
+    <div class="campo">
+      <label for="password">Contraseña (mínimo 8 caracteres)</label>
+      <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+      <app-error-campo [control]="form.controls.password" />
+    </div>
+
+    <div class="campo">
+      <label for="confirmar">Confirmar contraseña</label>
+      <input id="confirmar" type="password" formControlName="confirmar" autocomplete="new-password" />
+      <app-error-campo [control]="form.controls.confirmar" />
+      @if (form.hasError('noCoinciden') && form.controls.confirmar.touched) {
+        <small class="error-texto">Las contraseñas no coinciden.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="direccion">Dirección (opcional)</label>
+      <input id="direccion" type="text" formControlName="direccion" />
+      <app-error-campo [control]="form.controls.direccion" />
+    </div>
+
+    <div class="campo">
+      <label for="telefono">Teléfono (opcional)</label>
+      <input id="telefono" type="tel" formControlName="telefono" />
+      <app-error-campo [control]="form.controls.telefono" mensajePatron="Usa entre 7 y 15 dígitos." />
+    </div>
+
+    <button class="boton" type="submit" [disabled]="cargando()">
+      {{ cargando() ? 'Registrando...' : 'Registrarme' }}
+    </button>
+
+    <p class="ayuda">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+  </form>
+</div>

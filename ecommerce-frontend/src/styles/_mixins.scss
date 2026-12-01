@@ -1,0 +1,25 @@
+@use 'variables' as *;
+
+// Estilos que aplican desde tablet hacia arriba
+@mixin desde-tablet {
+  @media (min-width: $bp-tablet) {
+    @content;
+  }
+}
+
+// Estilos que aplican solo en pantallas pequeñas
+@mixin hasta-tablet {
+  @media (max-width: $bp-tablet - 1) {
+    @content;
+  }
+}
+
+@mixin boton($fondo, $color: $blanco) {
+  background: $fondo;
+  color: $color;
+  border: 1px solid $fondo;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+}

@@ -1,0 +1,49 @@
+<div class="encabezado-pagina">
+  <h1>Pedidos realizados</h1>
+  <div class="campo" style="min-width: 200px">
+    <select [formControl]="estado" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option>
+      <option value="PENDIENTE">Pendientes</option>
+      <option value="CANCELADO">Cancelados</option>
+    </select>
+  </div>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando pedidos...</p>
+} @else if (pedidos().length === 0) {
+  <p class="vacio">No hay pedidos para mostrar.</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Productos</th>
+          <th>Total</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of pedidos(); track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.clienteNombre }}</td>
+            <td>{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              @for (d of p.detalles; track d.productoId) {
+                <div>{{ d.cantidad }} × {{ d.productoNombre }}</div>
+              }
+            </td>
+            <td>{{ p.total | number: '1.2-2' }}</td>
+            <td>
+              <span class="insignia" [class.alerta]="p.estado === 'PENDIENTE'" [class.error]="p.estado === 'CANCELADO'">{{ p.estado }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

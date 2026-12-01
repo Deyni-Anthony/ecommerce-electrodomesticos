@@ -1,0 +1,40 @@
+<div class="encabezado-pagina">
+  <h1>Gestión de productos</h1>
+  <a class="boton naranja" routerLink="/admin/productos/nuevo">Nuevo producto</a>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando productos...</p>
+} @else if (productos().length === 0) {
+  <p class="vacio">Aún no hay productos registrados.</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of productos(); track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.precio | number: '1.2-2' }}</td>
+            <td>{{ p.stock }}</td>
+            <td>
+              <div class="fila-acciones">
+                <a class="boton chico secundario" [routerLink]="['/admin/productos', p.id, 'editar']">Editar</a>
+                <button class="boton chico peligro" type="button" (click)="eliminar(p)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

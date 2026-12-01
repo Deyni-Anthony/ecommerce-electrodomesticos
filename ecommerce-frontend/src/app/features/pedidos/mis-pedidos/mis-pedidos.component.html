@@ -1,0 +1,52 @@
+<div class="encabezado-pagina">
+  <h1>Mis pedidos</h1>
+  <a class="boton naranja" routerLink="/pedidos/nuevo">Nuevo pedido</a>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando pedidos...</p>
+} @else if (pedidos().length === 0) {
+  <p class="vacio">Todavía no has realizado pedidos.</p>
+} @else {
+  <div class="formulario" style="max-width: none">
+    @for (p of pedidos(); track p.id) {
+      <article class="tarjeta">
+        <div class="encabezado-pagina" style="margin-bottom: 0.5rem">
+          <h2 style="margin: 0">Pedido #{{ p.id }}</h2>
+          <span class="insignia" [class.alerta]="p.estado === 'PENDIENTE'" [class.error]="p.estado === 'CANCELADO'">{{ p.estado }}</span>
+        </div>
+        <p class="ayuda">{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+        <div class="tabla-contenedor" style="box-shadow: none">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of p.detalles; track d.productoId) {
+                <tr>
+                  <td>{{ d.productoNombre }}</td>
+                  <td>{{ d.cantidad }}</td>
+                  <td>{{ d.precioUnitario | number: '1.2-2' }}</td>
+                  <td>{{ d.subtotal | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="encabezado-pagina" style="margin: 0.75rem 0 0">
+          <span class="precio">Total: {{ p.total | number: '1.2-2' }}</span>
+          @if (p.estado === 'PENDIENTE') {
+            <button class="boton chico peligro" type="button" (click)="cancelar(p)">Cancelar pedido</button>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}

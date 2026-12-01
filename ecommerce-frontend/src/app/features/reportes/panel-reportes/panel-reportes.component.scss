@@ -1,0 +1,74 @@
+@use '../../../../styles/mixins' as *;
+
+.seccion {
+  margin-top: 2rem;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  .valor {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--azul);
+  }
+
+  .detalle {
+    font-size: 0.82rem;
+    color: var(--gris);
+  }
+}
+
+// Barras horizontales hechas solo con CSS
+.barra-fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .barra-fondo {
+    grid-column: 1 / -1;
+  }
+
+  @include desde-tablet {
+    grid-template-columns: 220px 1fr 50px;
+
+    .barra-fondo {
+      grid-column: auto;
+    }
+
+    .barra-valor {
+      text-align: right;
+    }
+  }
+}
+
+.barra-nombre {
+  font-weight: 600;
+  color: var(--azul);
+}
+
+.barra-valor {
+  font-weight: 700;
+}
+
+.barra-fondo {
+  background: #e8ebf5;
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  background: var(--naranja);
+  border-radius: 999px;
+  min-width: 4px;
+}

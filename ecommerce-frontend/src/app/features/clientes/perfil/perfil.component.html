@@ -1,0 +1,33 @@
+<div class="tarjeta" style="max-width: 520px; margin: 0 auto">
+  <h1>Mi perfil</h1>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" [value]="usuario()?.correo" disabled />
+      <small class="ayuda">El correo no se puede modificar.</small>
+    </div>
+
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" formControlName="nombre" />
+      <app-error-campo [control]="form.controls.nombre" />
+    </div>
+
+    <div class="campo">
+      <label for="direccion">Dirección</label>
+      <input id="direccion" type="text" formControlName="direccion" />
+      <app-error-campo [control]="form.controls.direccion" />
+    </div>
+
+    <div class="campo">
+      <label for="telefono">Teléfono</label>
+      <input id="telefono" type="tel" formControlName="telefono" />
+      <app-error-campo [control]="form.controls.telefono" mensajePatron="Usa entre 7 y 15 dígitos." />
+    </div>
+
+    <button class="boton" type="submit" [disabled]="cargando()">
+      {{ cargando() ? 'Guardando...' : 'Guardar cambios' }}
+    </button>
+  </form>
+</div>

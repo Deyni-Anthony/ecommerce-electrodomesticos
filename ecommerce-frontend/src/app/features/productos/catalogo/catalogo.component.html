@@ -1,0 +1,34 @@
+<div class="encabezado-pagina">
+  <h1>Productos</h1>
+  <div class="campo" style="min-width: 240px">
+    <input type="search" [formControl]="busqueda" placeholder="Buscar por nombre..." aria-label="Buscar producto" />
+  </div>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando productos...</p>
+} @else if (productos().length === 0) {
+  <p class="vacio">No se encontraron productos.</p>
+} @else {
+  <div class="cuadricula">
+    @for (p of productos(); track p.id) {
+      <article class="tarjeta">
+        <h2>{{ p.nombre }}</h2>
+        <p class="ayuda">{{ p.descripcion }}</p>
+        <p class="precio">{{ p.precio | number: '1.2-2' }}</p>
+        <p>
+          @if (p.stock > 0) {
+            <span class="insignia ok">Stock: {{ p.stock }}</span>
+          } @else {
+            <span class="insignia error">Agotado</span>
+          }
+        </p>
+        @if (p.stock > 0) {
+          <a class="boton naranja" routerLink="/pedidos/nuevo" [queryParams]="{ productoId: p.id }">Pedir</a>
+        } @else {
+          <button class="boton" type="button" disabled>No disponible</button>
+        }
+      </article>
+    }
+  </div>
+}

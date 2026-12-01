@@ -1,0 +1,42 @@
+<div class="encabezado-pagina">
+  <h1>Clientes registrados</h1>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando clientes...</p>
+} @else if (clientes().length === 0) {
+  <p class="vacio">Aún no hay clientes registrados.</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of clientes(); track c.id) {
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.correo }}</td>
+            <td>{{ c.telefono }}</td>
+            <td>
+              <span class="insignia" [class.ok]="c.activo" [class.error]="!c.activo">{{ c.activo ? 'Activo' : 'Desactivado' }}</span>
+            </td>
+            <td>
+              <button class="boton chico" [class.peligro]="c.activo" type="button" (click)="cambiarEstado(c)">
+                {{ c.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

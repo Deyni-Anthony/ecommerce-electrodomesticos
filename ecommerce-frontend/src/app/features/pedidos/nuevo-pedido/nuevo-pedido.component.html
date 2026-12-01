@@ -1,0 +1,53 @@
+<div class="tarjeta" style="max-width: 720px; margin: 0 auto">
+  <h1>Nuevo pedido</h1>
+
+  @if (cargando()) {
+    <p class="vacio">Cargando productos...</p>
+  } @else if (productos().length === 0) {
+    <p class="vacio">No hay productos disponibles por el momento.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div formArrayName="items" class="formulario" style="max-width: none">
+        @for (item of items.controls; track item; let i = $index) {
+          <div [formGroupName]="i" class="tarjeta" style="background: #f7f8fc; box-shadow: none">
+            <div class="cuadricula" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))">
+              <div class="campo">
+                <label [attr.for]="'producto-' + i">Producto</label>
+                <select [id]="'producto-' + i" formControlName="productoId">
+                  <option [ngValue]="null" disabled>Selecciona un producto</option>
+                  @for (p of productos(); track p.id) {
+                    <option [ngValue]="p.id">{{ p.nombre }} (stock {{ p.stock }})</option>
+                  }
+                </select>
+                <app-error-campo [control]="item.controls.productoId" />
+              </div>
+
+              <div class="campo">
+                <label [attr.for]="'cantidad-' + i">Cantidad</label>
+                <input [id]="'cantidad-' + i" type="number" min="1" formControlName="cantidad" />
+                <app-error-campo [control]="item.controls.cantidad" mensajePatron="Debe ser un número entero." />
+                @if (item.hasError('stockInsuficiente')) {
+                  <small class="error-texto">Solo hay {{ item.getError('stockInsuficiente').disponible }} unidades disponibles.</small>
+                }
+              </div>
+            </div>
+
+            @if (items.length > 1) {
+              <button class="boton chico peligro" type="button" style="margin-top: 0.75rem" (click)="quitarFila(i)">Quitar</button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="fila-acciones" style="margin: 1rem 0">
+        <button class="boton secundario" type="button" (click)="agregarFila()">Agregar otro producto</button>
+      </div>
+
+      <p class="precio">Total estimado: {{ total() | number: '1.2-2' }}</p>
+
+      <button class="boton naranja" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando...' : 'Confirmar pedido' }}
+      </button>
+    </form>
+  }
+</div>

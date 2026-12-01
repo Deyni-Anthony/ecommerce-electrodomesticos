@@ -1,0 +1,246 @@
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+:root {
+  --azul: #{$azul};
+  --azul-claro: #{$azul-claro};
+  --naranja: #{$naranja};
+  --borde: #{$borde};
+  --gris: #{$gris};
+  --verde: #{$verde};
+  --rojo: #{$rojo};
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  background: $fondo;
+  color: $texto;
+  line-height: 1.5;
+}
+
+h1 {
+  color: $azul;
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+
+  @include desde-tablet {
+    font-size: 2rem;
+  }
+}
+
+h2 {
+  color: $azul;
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+.contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.tarjeta {
+  background: $blanco;
+  border-radius: $radio;
+  box-shadow: $sombra;
+  padding: 1.25rem;
+}
+
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+// Cuadrícula responsive: 1 columna en móvil, varias en pantallas grandes
+.cuadricula {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+
+  @include desde-tablet {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+.fila-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  @include boton($azul);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.naranja {
+    @include boton($naranja);
+  }
+
+  &.peligro {
+    @include boton($rojo);
+  }
+
+  &.secundario {
+    background: transparent;
+    color: $azul;
+    border-color: $azul;
+  }
+
+  &.chico {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+  }
+}
+
+// Formularios
+.formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 520px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: $azul;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid $borde;
+    border-radius: 8px;
+    font: inherit;
+    background: $blanco;
+    width: 100%;
+
+    &:focus {
+      outline: 2px solid rgba($naranja, 0.6);
+      border-color: $naranja;
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: $rojo;
+    }
+  }
+}
+
+.error-texto {
+  color: $rojo;
+  font-size: 0.82rem;
+}
+
+.ayuda {
+  color: $gris;
+  font-size: 0.82rem;
+}
+
+.alerta-error {
+  background: rgba($rojo, 0.1);
+  color: $rojo;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+// Tablas con scroll horizontal en pantallas pequeñas
+.tabla-contenedor {
+  overflow-x: auto;
+  background: $blanco;
+  border-radius: $radio;
+  box-shadow: $sombra;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid $borde;
+    font-size: 0.92rem;
+    vertical-align: top;
+  }
+
+  th {
+    background: $azul;
+    color: $blanco;
+    font-weight: 600;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.insignia {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &.ok {
+    background: rgba($verde, 0.15);
+    color: $verde;
+  }
+
+  &.alerta {
+    background: rgba($naranja, 0.2);
+    color: #b9651a;
+  }
+
+  &.error {
+    background: rgba($rojo, 0.12);
+    color: $rojo;
+  }
+}
+
+.vacio {
+  text-align: center;
+  color: $gris;
+  padding: 2rem 1rem;
+}
+
+.precio {
+  font-weight: 700;
+  color: $azul;
+}

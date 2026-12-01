@@ -1,0 +1,82 @@
+<div class="encabezado-pagina">
+  <h1>Reportes</h1>
+  <button class="boton secundario" type="button" (click)="cargar()">Actualizar</button>
+</div>
+
+@if (cargando()) {
+  <p class="vacio">Cargando reportes...</p>
+} @else {
+  @if (datos(); as d) {
+    <h2>Resumen general</h2>
+    <div class="cuadricula">
+      <div class="tarjeta indicador">
+        <span class="valor">{{ d.resumen.totalClientes }}</span>
+        <span>Clientes</span>
+        <span class="detalle">{{ d.resumen.clientesActivos }} activos · {{ d.resumen.clientesDesactivados }} desactivados</span>
+      </div>
+      <div class="tarjeta indicador">
+        <span class="valor">{{ d.resumen.totalProductos }}</span>
+        <span>Productos registrados</span>
+      </div>
+      <div class="tarjeta indicador">
+        <span class="valor">{{ d.resumen.pedidosPendientes }}</span>
+        <span>Pedidos pendientes</span>
+        <span class="detalle">{{ d.resumen.pedidosCancelados }} cancelados</span>
+      </div>
+      <div class="tarjeta indicador">
+        <span class="valor">{{ d.resumen.montoVendido | number: '1.2-2' }}</span>
+        <span>Monto vendido</span>
+        <span class="detalle">Suma de los pedidos no cancelados</span>
+      </div>
+    </div>
+
+    <h2 class="seccion">Productos más vendidos</h2>
+    @if (d.masVendidos.length === 0) {
+      <p class="vacio">Todavía no hay ventas registradas.</p>
+    } @else {
+      <div class="tarjeta">
+        @for (p of d.masVendidos; track p.productoId) {
+          <div class="barra-fila">
+            <span class="barra-nombre">{{ p.nombre }}</span>
+            <div class="barra-fondo">
+              <div class="barra-relleno" [style.width.%]="porcentaje(p)"></div>
+            </div>
+            <span class="barra-valor">{{ p.unidadesVendidas }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <h2 class="seccion">Productos con stock bajo (hasta {{ limiteStock }} unidades)</h2>
+    @if (d.stockBajo.length === 0) {
+      <p class="vacio">Ningún producto tiene stock bajo.</p>
+    } @else {
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Stock</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.stockBajo; track p.id) {
+              <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.stock }}</td>
+                <td>
+                  <span class="insignia" [class.error]="p.stock === 0" [class.alerta]="p.stock > 0">
+                    {{ p.stock === 0 ? 'Agotado' : 'Stock bajo' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}
