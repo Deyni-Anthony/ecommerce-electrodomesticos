@@ -1,0 +1,29 @@
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" routerLink="/" (click)="cerrarMenu()">Tienda de Electrodomésticos</a>
+
+    <button type="button" class="hamburguesa" aria-label="Abrir menú" (click)="alternarMenu()">☰</button>
+
+    <nav class="menu" [class.abierto]="menuAbierto()">
+      @if (auth.rol() === 'CLIENTE') {
+        <a routerLink="/productos" routerLinkActive="activo" (click)="cerrarMenu()">Productos</a>
+        <a routerLink="/pedidos/nuevo" routerLinkActive="activo" (click)="cerrarMenu()">Nuevo pedido</a>
+        <a routerLink="/pedidos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarMenu()">Mis pedidos</a>
+        <a routerLink="/perfil" routerLinkActive="activo" (click)="cerrarMenu()">Mi perfil</a>
+      } @else if (auth.rol() === 'ADMIN') {
+        <a routerLink="/admin/productos" routerLinkActive="activo" (click)="cerrarMenu()">Productos</a>
+        <a routerLink="/admin/clientes" routerLinkActive="activo" (click)="cerrarMenu()">Clientes</a>
+        <a routerLink="/admin/pedidos" routerLinkActive="activo" (click)="cerrarMenu()">Pedidos</a>
+        <a routerLink="/admin/reportes" routerLinkActive="activo" (click)="cerrarMenu()">Reportes</a>
+      } @else {
+        <a routerLink="/login" routerLinkActive="activo" (click)="cerrarMenu()">Iniciar sesión</a>
+        <a routerLink="/registro" routerLinkActive="activo" (click)="cerrarMenu()">Registrarse</a>
+      }
+
+      @if (auth.usuario(); as usuario) {
+        <span class="usuario">{{ usuario.nombre }} ({{ usuario.rol }})</span>
+        <button type="button" class="salir" (click)="salir()">Cerrar sesión</button>
+      }
+    </nav>
+  </div>
+</header>
