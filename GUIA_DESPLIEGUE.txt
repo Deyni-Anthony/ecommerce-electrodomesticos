@@ -1,7 +1,7 @@
 GUÍA DE DESPLIEGUE EN LA NUBE
 Tienda de electrodomésticos
 
-Qué se publica y dónde (todo con planes gratis):
+Qué se publica y dónde :
 
   Código            -> GitHub
   Base de datos     -> TiDB Cloud Starter (compatible con MySQL)
