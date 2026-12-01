@@ -8,9 +8,6 @@ Qué se publica y dónde :
   Backend           -> Render (servicio web gratis)
   Front-end         -> Firebase Hosting
 
-Las pantallas de estos servicios cambian con el tiempo; si un botón no está donde dice la guía, busca el equivalente. Haz los pasos en este orden, porque cada uno necesita datos del anterior.
-
-
 ==================================================
 PASO 1. SUBIR EL CÓDIGO A GITHUB
 ==================================================
