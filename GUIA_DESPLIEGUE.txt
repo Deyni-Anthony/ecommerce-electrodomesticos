@@ -1,0 +1,173 @@
+GUÍA DE DESPLIEGUE EN LA NUBE
+Tienda de electrodomésticos
+
+Qué se publica y dónde (todo con planes gratis):
+
+  Código            -> GitHub
+  Base de datos     -> TiDB Cloud Starter (compatible con MySQL)
+  Backend           -> Render (servicio web gratis)
+  Front-end         -> Firebase Hosting
+
+Las pantallas de estos servicios cambian con el tiempo; si un botón no está donde dice la guía, busca el equivalente. Haz los pasos en este orden, porque cada uno necesita datos del anterior.
+
+
+==================================================
+PASO 1. SUBIR EL CÓDIGO A GITHUB
+==================================================
+
+1. En GitHub, crea un repositorio nuevo llamado ecommerce-electrodomesticos. Déjalo vacío: sin README, sin .gitignore y sin licencia.
+2. Abre una terminal dentro de la carpeta ProyectoCompleto (donde están las dos carpetas del proyecto) y ejecuta los comandos de abajo. Si Git pide tu nombre y correo, configúralos primero:
+     git config --global user.name "Tu nombre"
+     git config --global user.email "tu-correo@ejemplo.com"
+3. Los comandos separan el código en varios commits por bloque, para que el historial quede ordenado:
+
+   git init
+   git branch -M main
+
+   git add ecommerce-electrodomesticos/pom.xml ecommerce-electrodomesticos/.gitignore ecommerce-electrodomesticos/src/main/resources ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/EcommerceApplication.java
+   git commit -m "Base del proyecto Spring Boot con MySQL"
+
+   git add ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/entity ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/repository
+   git commit -m "Entidades JPA y repositorios"
+
+   git add ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/dto ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/service ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/controller ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/exception ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/config
+   git commit -m "Servicios, controladores, DTOs y manejo de errores"
+
+   git add ecommerce-electrodomesticos/src/main/java/com/electrodomesticos/ecommerce/security
+   git commit -m "Seguridad con JWT y roles"
+
+   git add ecommerce-electrodomesticos
+   git commit -m "Dockerfile y README del backend"
+
+   git add ecommerce-frontend/src/app/core ecommerce-frontend/src/app/shared
+   git commit -m "Servicios, guards, interceptors y componentes compartidos del front"
+
+   git add ecommerce-frontend
+   git commit -m "Proyecto Angular: pantallas, rutas, estilos SASS y Firebase"
+
+   git add .
+   git commit -m "README y guías de ejecución y despliegue"
+
+   git remote add origin https://github.com/TU_USUARIO/ecommerce-electrodomesticos.git
+   git push -u origin main
+
+   (Cambia TU_USUARIO por tu usuario de GitHub. Al hacer el push, GitHub te pide iniciar sesión en el navegador o usar un token.)
+
+4. Desde ahora, haz un commit por cada cambio que hagas, con un mensaje que diga qué cambió.
+5. Comprueba en GitHub que NO se subieron las carpetas node_modules ni target. Ya están en el .gitignore.
+
+
+==================================================
+PASO 2. BASE DE DATOS EN TiDB CLOUD STARTER
+==================================================
+
+1. Crea una cuenta en tidbcloud.com. El plan Starter es gratis y no pide tarjeta.
+2. Crea una instancia de tipo Starter. Elige la región más cercana que ofrezca.
+3. Entra a la instancia y pulsa el botón "Connect" (arriba a la derecha). Elige conexión pública y genera la contraseña. Copia estos datos y guárdalos en un lugar seguro:
+     - Host     (algo como gateway01.xxxx.prod.aws.tidbcloud.com)
+     - Puerto   4000
+     - Usuario  (tiene la forma prefijo.root)
+     - Contraseña
+4. Abre el editor SQL de la consola y crea la base de datos:
+     CREATE DATABASE ecommerce_electrodomesticos;
+5. Arma la URL de conexión, cambiando HOST por tu host:
+     jdbc:mysql://HOST:4000/ecommerce_electrodomesticos?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3
+   TiDB Cloud Starter exige conexión segura, por eso lleva sslMode y enabledTLSProtocols.
+
+No hace falta crear las tablas: Hibernate las crea cuando el backend arranca, y el proyecto carga los datos de prueba (el administrador, 3 clientes y 5 productos) si la base está vacía.
+
+
+==================================================
+PASO 3. BACKEND EN RENDER
+==================================================
+
+1. Crea una cuenta en render.com. Puedes entrar con tu cuenta de GitHub.
+2. Pulsa New > Web Service y conecta el repositorio ecommerce-electrodomesticos.
+3. Llena el formulario:
+     Name:            el que quieras (será parte de la URL)
+     Root Directory:  ecommerce-electrodomesticos
+     Language:        Docker
+     Instance Type:   Free
+4. En Environment Variables agrega estas variables:
+
+     DB_URL          la URL JDBC del paso 2
+     DB_USERNAME     el usuario de TiDB (prefijo.root)
+     DB_PASSWORD     la contraseña de TiDB
+     JWT_SECRET      una clave larga inventada por ti (mínimo 32 caracteres, sin espacios)
+     CORS_ORIGINS    http://localhost:4200,https://hoppscotch.io
+
+5. Pulsa Create Web Service. La primera construcción tarda varios minutos. Sigue los logs hasta ver "Started EcommerceApplication".
+6. Render te da una URL, algo como https://NOMBRE.onrender.com. Pruébala en Hoppscotch:
+     POST https://NOMBRE.onrender.com/api/auth/login
+     Body JSON: {"correo":"admin@correo.com","password":"admin1234"}
+   Debe responder 200 con un token.
+
+Importante sobre el plan gratis: el servicio se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar. Antes de exponer, abre la URL un par de minutos antes.
+
+
+==================================================
+PASO 4. FRONT-END EN FIREBASE HOSTING
+==================================================
+
+1. En console.firebase.google.com crea un proyecto nuevo. Puedes desactivar Google Analytics. Usa el plan gratis (Spark).
+2. En el front, abre el archivo ecommerce-frontend/src/environments/environment.ts y escribe la URL de Render:
+     apiUrl: 'https://NOMBRE.onrender.com/api',
+   (El archivo environment.development.ts se queda con localhost, es el que usa npm start.)
+3. En una terminal, instala las herramientas de Firebase una sola vez:
+     npm install -g firebase-tools
+     firebase login
+4. Entra a la carpeta ecommerce-frontend y vincula el proyecto:
+     cd ecommerce-frontend
+     firebase use --add
+   Elige tu proyecto de la lista. El archivo firebase.json ya viene configurado (carpeta de salida y redirección de rutas para la SPA); no hace falta ejecutar firebase init.
+5. Compila y publica:
+     npm install
+     npm run build
+     firebase deploy --only hosting
+6. Firebase muestra la URL, algo como https://ID-DEL-PROYECTO.web.app (también existe .firebaseapp.com).
+
+
+==================================================
+PASO 5. PERMITIR AL FRONT HABLAR CON EL BACKEND (CORS)
+==================================================
+
+El backend solo acepta peticiones de los orígenes que le indiques. En Render, entra a Environment y cambia CORS_ORIGINS por:
+
+   https://ID-DEL-PROYECTO.web.app,https://ID-DEL-PROYECTO.firebaseapp.com,http://localhost:4200,https://hoppscotch.io
+
+Guarda. Render vuelve a desplegar el backend solo. Cuando termine, abre la URL de Firebase e inicia sesión con admin@correo.com / admin1234.
+
+
+==================================================
+LISTA DE PRUEBAS
+==================================================
+
+[ ] Login como administrador en la URL de Firebase.
+[ ] Login como cliente (juan@correo.com / 12345678).
+[ ] El catálogo muestra los productos.
+[ ] Crear un pedido como cliente.
+[ ] Como administrador: crear un producto y ver los reportes.
+[ ] Recargar la página en /admin/productos: no debe dar error 404.
+
+
+==================================================
+SI ALGO FALLA
+==================================================
+
+- El front dice "No se pudo conectar con el servidor":
+  el backend de Render está dormido (espera un minuto y reintenta) o la apiUrl del front está mal escrita.
+- En el navegador (F12 > Console) aparece un error de CORS:
+  falta la URL de Firebase en CORS_ORIGINS, o tiene un espacio o una barra "/" al final.
+- El backend de Render falla al arrancar con "Communications link failure" o "Access denied":
+  revisa DB_URL, DB_USERNAME y DB_PASSWORD. El usuario debe incluir el prefijo (prefijo.root).
+- Error de dialecto de Hibernate con TiDB:
+  agrega en application.properties la línea
+     spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+  y vuelve a subir el cambio a GitHub (Render despliega de nuevo).
+- Render queda sin memoria al arrancar (512 MB en el plan gratis):
+  reinicia el servicio. El Dockerfile ya limita la memoria de Java, pero Spring Boot en ese plan va justo.
+- Error 404 al recargar una ruta en Firebase:
+  revisa que el archivo firebase.json esté en ecommerce-frontend y vuelve a publicar.
+- Después de cambiar el código del front, hay que volver a ejecutar:
+     npm run build
+     firebase deploy --only hosting
